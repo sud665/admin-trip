@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: A4; margin: 2cm; }
+  body { font-family: 'Noto Sans KR', sans-serif; font-size: 11pt; color: #1a1a1a; line-height: 1.6; }
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #1e40af; padding-bottom: 16px; margin-bottom: 24px; }
+  .company-name { font-size: 24pt; font-weight: bold; color: #1e40af; }
+  .doc-title { font-size: 18pt; font-weight: bold; text-align: center; margin: 24px 0; color: #1e3a5f; }
+  .info-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  .info-table td { padding: 8px 12px; border: 1px solid #ddd; }
+  .info-table .label { background: #f0f4ff; font-weight: bold; width: 120px; color: #1e3a5f; }
+  .items-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  .items-table th { background: #1e40af; color: white; padding: 10px; text-align: left; }
+  .items-table td { padding: 8px 10px; border-bottom: 1px solid #eee; }
+  .items-table tr:nth-child(even) { background: #f8fafc; }
+  .total-section { background: #f0f4ff; padding: 16px; border-radius: 8px; margin-top: 20px; }
+  .total-row { display: flex; justify-content: space-between; padding: 4px 0; }
+  .total-row.highlight { font-size: 14pt; font-weight: bold; color: #1e40af; border-top: 2px solid #1e40af; padding-top: 8px; margin-top: 8px; }
+  .footer { margin-top: 40px; text-align: center; font-size: 9pt; color: #888; border-top: 1px solid #ddd; padding-top: 12px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="company-name">{{ company_name | default('TRIP ADMIN') }}</div>
+    <div>
+      <div>견적일: {{ created_at | default('') }}</div>
+      <div>견적번호: {{ quote_id | default('') }}</div>
+    </div>
+  </div>
+
+  <div class="doc-title">여행 견적서 / Quotation</div>
+
+  <table class="info-table">
+    <tr><td class="label">고객명</td><td>{{ client_name | default('') }}</td><td class="label">회사명</td><td>{{ client_company | default('') }}</td></tr>
+    <tr><td class="label">패키지</td><td>{{ package_name | default('') }}</td><td class="label">유형</td><td>{{ package_type | default('') }}</td></tr>
+    <tr><td class="label">인원수</td><td>{{ pax | default(0) }}명</td><td class="label">여행일</td><td>{{ travel_date | default('') }}</td></tr>
+    <tr><td class="label">통화</td><td colspan="3">{{ currency | default('KRW') }}</td></tr>
+  </table>
+
+  <table class="items-table">
+    <thead>
+      <tr><th>No.</th><th>항목</th><th>구분</th><th>단가</th><th>수량</th><th>소계</th></tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ item.item_name }}</td>
+        <td>{{ item.item_type }}</td>
+        <td>{{ "{:,.0f}".format(item.unit_cost) }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>{{ "{:,.0f}".format(item.subtotal) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="total-section">
+    <div class="total-row"><span>총 원가 (1인 기준)</span><span>{{ "{:,.0f}".format(per_person_cost | default(0)) }} {{ currency | default('KRW') }}</span></div>
+    <div class="total-row"><span>총 원가 ({{ pax | default(0) }}명)</span><span>{{ "{:,.0f}".format(total_cost | default(0)) }} {{ currency | default('KRW') }}</span></div>
+    <div class="total-row highlight"><span>최종 금액</span><span>{{ "{:,.0f}".format(total_price | default(0)) }} {{ currency | default('KRW') }}</span></div>
+  </div>
+
+  <div class="footer">
+    본 견적서는 발행일로부터 30일간 유효합니다. | This quotation is valid for 30 days from the date of issue.
+  </div>
+</body>
+</html>
